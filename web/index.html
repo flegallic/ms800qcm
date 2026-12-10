@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Test technique</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="candidate">
+  <div id="watermark" class="watermark" aria-hidden="true"></div>
+
+  <main class="shell">
+    <!-- Chargement -->
+    <section id="screen-loading" class="screen card center">
+      <div class="spinner"></div>
+      <p class="muted">Chargement…</p>
+    </section>
+
+    <!-- Erreur -->
+    <section id="screen-error" class="screen card center" hidden>
+      <h1>Accès impossible</h1>
+      <p id="error-message" class="muted"></p>
+    </section>
+
+    <!-- Accueil -->
+    <section id="screen-intro" class="screen card" hidden>
+      <p class="eyebrow">Test technique</p>
+      <h1>Bonjour <span id="intro-name"></span></h1>
+      <div class="facts">
+        <div><strong id="intro-count"></strong><span>questions</span></div>
+        <div><strong id="intro-duration"></strong><span>minutes max.</span></div>
+      </div>
+      <h2>Avant de commencer</h2>
+      <ul class="rules">
+        <li>Chaque question a son propre <strong>chronomètre</strong>. À zéro, la réponse est envoyée automatiquement.</li>
+        <li>Il est <strong>impossible de revenir</strong> à une question précédente.</li>
+        <li>Recharger la page ne remet pas le chronomètre à zéro.</li>
+        <li>Le test se passe en <strong>plein écran</strong>. Les sorties de la fenêtre, changements d'onglet et tentatives de copier-coller sont <strong>enregistrés</strong>.</li>
+        <li>Prévoyez un moment au calme : une fois démarré, le test doit être terminé.</li>
+      </ul>
+      <label class="consent"><input type="checkbox" id="consent"> J'ai lu ces règles et je m'engage à répondre seul(e), sans aide extérieure ni outil d'IA.</label>
+      <button id="btn-start" class="btn btn-primary btn-lg" disabled>Commencer le test</button>
+    </section>
+
+    <!-- Question -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="quiz-head card">
+        <div class="quiz-meta">
+          <span id="quiz-progress" class="muted"></span>
+          <span id="quiz-timer" class="timer"></span>
+        </div>
+        <div class="timebar"><div id="quiz-timebar"></div></div>
+      </div>
+      <div class="card quiz-body noselect">
+        <div id="quiz-question"></div>
+        <div class="quiz-actions">
+          <span id="quiz-status" class="muted"></span>
+          <button id="btn-submit" class="btn btn-primary" disabled>Valider et continuer</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fin -->
+    <section id="screen-done" class="screen card center" hidden>
+      <div class="check">✓</div>
+      <h1>Test terminé</h1>
+      <p class="muted">Merci, vos réponses ont bien été enregistrées. Vous pouvez fermer cette page.</p>
+    </section>
+  </main>
+
+  <div id="fs-banner" class="fs-banner" hidden>
+    Vous avez quitté le plein écran — cet événement est enregistré.
+    <button id="btn-fs" class="btn btn-small">Revenir en plein écran</button>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/render.js"></script>
+  <script src="/js/candidate.js"></script>
+</body>
+</html>

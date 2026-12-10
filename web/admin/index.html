@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administration — QCM technique</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <div class="brand">QCM <span>technique</span></div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="questions">Questions <span id="count-questions" class="pill"></span></button>
+      <button class="tab" data-tab="candidates">Candidats <span id="count-candidates" class="pill"></span></button>
+    </nav>
+    <div class="user"><span id="user-name" class="muted"></span> <a href="/.auth/logout?post_logout_redirect_uri=/admin/" class="btn btn-ghost btn-small">Déconnexion</a></div>
+  </header>
+
+  <main class="admin-main">
+    <!-- ───────── Onglet Questions ───────── -->
+    <section id="tab-questions" class="tab-panel">
+      <div class="toolbar">
+        <input id="q-search" type="search" placeholder="Rechercher une question…">
+        <select id="q-filter-cat"><option value="">Toutes les catégories</option></select>
+        <div class="spacer"></div>
+        <button id="btn-export" class="btn btn-ghost">Exporter</button>
+        <button id="btn-import" class="btn btn-ghost">Importer</button>
+        <button id="btn-new-question" class="btn btn-primary">+ Nouvelle question</button>
+      </div>
+      <div id="q-empty" class="empty card" hidden>
+        <h2>Aucune question pour l'instant</h2>
+        <p class="muted">Créez votre première question, ou importez un fichier JSON (un exemple est fourni).</p>
+        <button class="btn btn-primary" data-action="new-question">+ Nouvelle question</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="table" id="q-table">
+          <thead><tr><th>Énoncé</th><th>Catégorie</th><th>Type</th><th>Temps</th><th>Points</th><th>Active</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ───────── Onglet Candidats ───────── -->
+    <section id="tab-candidates" class="tab-panel" hidden>
+      <form id="session-form" class="card form-grid">
+        <h2 class="span-all">Inviter un candidat</h2>
+        <label>Nom du candidat *<input name="candidateName" required maxlength="120" placeholder="Jeanne Martin"></label>
+        <label>E-mail <span class="muted">(facultatif)</span><input name="candidateEmail" type="email" maxlength="200" placeholder="jeanne@exemple.fr"></label>
+        <label>Nombre de questions<input name="count" type="number" min="1" max="100" value="20"></label>
+        <label>Lien valable (jours)<input name="validityDays" type="number" min="1" max="60" value="7"></label>
+        <fieldset class="span-all">
+          <legend>Catégories <span class="muted">(aucune cochée = toutes)</span></legend>
+          <div id="session-cats" class="chips"></div>
+        </fieldset>
+        <label class="inline span-all"><input type="checkbox" name="shuffleOptions" checked> Mélanger l'ordre des réponses pour chaque candidat</label>
+        <div class="span-all form-actions">
+          <span id="session-pool" class="muted"></span>
+          <button class="btn btn-primary" type="submit">Générer le lien du test</button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <h2 class="toolbar-title">Suivi des candidats</h2>
+        <div class="spacer"></div>
+        <button id="btn-refresh" class="btn btn-ghost">Actualiser</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="table" id="s-table">
+          <thead><tr><th>Candidat</th><th>Invité le</th><th>Statut</th><th>Score</th><th>Alertes</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="s-empty" class="muted pad" hidden>Aucun candidat invité pour l'instant.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────── Éditeur de question ───────── -->
+  <dialog id="dlg-question" class="dlg dlg-wide">
+    <form method="dialog" id="q-form">
+      <header class="dlg-head">
+        <h2 id="q-form-title">Nouvelle question</h2>
+        <button value="cancel" class="btn btn-ghost btn-small" formnovalidate>Fermer</button>
+      </header>
+      <div class="editor">
+        <div class="editor-form">
+          <label>Énoncé *
+            <textarea name="text" rows="4" maxlength="4000" placeholder="Que renvoie l'expression `typeof null` en JavaScript ?"></textarea>
+            <small class="muted">Astuce : entourez du code avec des `backticks` pour l'afficher en police code.</small>
+          </label>
+          <label>Extrait de code <span class="muted">(facultatif)</span>
+            <textarea name="code" rows="5" class="mono" maxlength="8000" placeholder="function f() { … }"></textarea>
+          </label>
+          <div class="row">
+            <label>Langage du code<input name="codeLang" maxlength="30" placeholder="JavaScript"></label>
+            <label>Type
+              <select name="type">
+                <option value="single">Choix unique</option>
+                <option value="multiple">Choix multiples</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="options-editor">
+            <div class="options-head"><strong>Réponses</strong> <span class="muted">— cochez la ou les bonnes réponses</span></div>
+            <div id="q-options"></div>
+            <button type="button" id="btn-add-option" class="btn btn-ghost btn-small">+ Ajouter une réponse</button>
+          </div>
+
+          <div class="row">
+            <label>Catégorie<input name="category" list="cat-list" maxlength="60" placeholder="JavaScript"></label>
+            <label>Difficulté
+              <select name="difficulty">
+                <option value="facile">Facile</option>
+                <option value="moyen" selected>Moyen</option>
+                <option value="difficile">Difficile</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Temps (secondes)<input name="timeLimit" type="number" min="10" max="1800" value="60"></label>
+            <label>Points<input name="points" type="number" min="1" max="100" value="1"></label>
+          </div>
+          <label class="inline"><input type="checkbox" name="active" checked> Question active (peut être tirée pour un test)</label>
+          <datalist id="cat-list"></datalist>
+          <p id="q-form-error" class="error" hidden></p>
+        </div>
+
+        <aside class="editor-preview">
+          <div class="preview-head">
+            <span class="eyebrow">Aperçu — vue candidat</span>
+            <label class="inline small"><input type="checkbox" id="preview-show-answers"> Montrer les bonnes réponses</label>
+          </div>
+          <div class="preview-frame">
+            <div class="quiz-meta"><span class="muted">Question 1 / 20</span><span id="preview-timer" class="timer"></span></div>
+            <div class="timebar"><div class="full"></div></div>
+            <div id="preview-question"></div>
+          </div>
+        </aside>
+      </div>
+      <footer class="dlg-foot">
+        <button value="cancel" class="btn btn-ghost" formnovalidate>Annuler</button>
+        <button type="button" id="btn-save-question" class="btn btn-primary">Enregistrer</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ───────── Import ───────── -->
+  <dialog id="dlg-import" class="dlg">
+    <form method="dialog">
+      <header class="dlg-head">
+        <h2>Importer des questions</h2>
+        <button value="cancel" class="btn btn-ghost btn-small" formnovalidate>Fermer</button>
+      </header>
+      <div class="pad">
+        <p class="muted">Collez un tableau JSON ou choisissez un fichier. Les questions sont <strong>ajoutées</strong> à celles existantes. <a href="/admin/exemple-questions.json" download>Télécharger un exemple</a></p>
+        <input type="file" id="import-file" accept=".json,application/json">
+        <textarea id="import-text" rows="12" class="mono" placeholder='[{"text":"…","type":"single","options":[{"text":"A","correct":true},{"text":"B"}],"category":"JavaScript","timeLimit":45}]'></textarea>
+        <p id="import-error" class="error" hidden></p>
+      </div>
+      <footer class="dlg-foot">
+        <button value="cancel" class="btn btn-ghost" formnovalidate>Annuler</button>
+        <button type="button" id="btn-do-import" class="btn btn-primary">Importer</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ───────── Lien généré ───────── -->
+  <dialog id="dlg-link" class="dlg">
+    <form method="dialog">
+      <header class="dlg-head"><h2>Lien du test prêt</h2></header>
+      <div class="pad">
+        <p>Envoyez ce lien à <strong id="link-name"></strong>. Il est personnel et ne peut servir qu'une seule fois.</p>
+        <div class="copy-row"><input id="link-url" readonly><button type="button" id="btn-copy-link" class="btn btn-primary">Copier</button></div>
+        <p class="muted small">Expire le <span id="link-expires"></span>.</p>
+        <a id="link-mailto" class="btn btn-ghost" href="#">Préparer un e-mail</a>
+      </div>
+      <footer class="dlg-foot"><button class="btn btn-primary">Terminé</button></footer>
+    </form>
+  </dialog>
+
+  <!-- ───────── Détail candidat ───────── -->
+  <dialog id="dlg-session" class="dlg dlg-wide">
+    <form method="dialog">
+      <header class="dlg-head">
+        <h2 id="sd-title"></h2>
+        <button value="cancel" class="btn btn-ghost btn-small">Fermer</button>
+      </header>
+      <div id="sd-body" class="pad"></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/render.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

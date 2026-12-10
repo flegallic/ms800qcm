@@ -1,0 +1,90 @@
+[
+  {
+    "text": "Que renvoie l'expression `typeof null` en JavaScript ?",
+    "type": "single",
+    "options": [
+      { "text": "\"null\"" },
+      { "text": "\"object\"", "correct": true },
+      { "text": "\"undefined\"" },
+      { "text": "Une erreur est levée" }
+    ],
+    "category": "JavaScript",
+    "difficulty": "facile",
+    "timeLimit": 30,
+    "points": 1
+  },
+  {
+    "text": "Qu'affiche ce code dans la console ?",
+    "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}",
+    "codeLang": "JavaScript",
+    "type": "single",
+    "options": [
+      { "text": "0 1 2" },
+      { "text": "3 3 3", "correct": true },
+      { "text": "2 2 2" },
+      { "text": "undefined undefined undefined" }
+    ],
+    "category": "JavaScript",
+    "difficulty": "moyen",
+    "timeLimit": 60,
+    "points": 2
+  },
+  {
+    "text": "Quelles méthodes HTTP sont considérées comme idempotentes ?",
+    "type": "multiple",
+    "options": [
+      { "text": "GET", "correct": true },
+      { "text": "POST" },
+      { "text": "PUT", "correct": true },
+      { "text": "DELETE", "correct": true }
+    ],
+    "category": "Web / HTTP",
+    "difficulty": "moyen",
+    "timeLimit": 45,
+    "points": 2
+  },
+  {
+    "text": "Quel code de statut HTTP indique que la ressource demandée n'existe pas ?",
+    "type": "single",
+    "options": [
+      { "text": "401" },
+      { "text": "403" },
+      { "text": "404", "correct": true },
+      { "text": "500" }
+    ],
+    "category": "Web / HTTP",
+    "difficulty": "facile",
+    "timeLimit": 20,
+    "points": 1
+  },
+  {
+    "text": "Combien de lignes renvoie cette requête si la table `commandes` contient 3 lignes pour le client 1 et 0 ligne pour le client 2 ?",
+    "code": "SELECT c.id, COUNT(o.id)\nFROM clients c\nLEFT JOIN commandes o ON o.client_id = c.id\nWHERE c.id IN (1, 2)\nGROUP BY c.id;",
+    "codeLang": "SQL",
+    "type": "single",
+    "options": [
+      { "text": "1" },
+      { "text": "2", "correct": true },
+      { "text": "3" },
+      { "text": "4" }
+    ],
+    "category": "SQL",
+    "difficulty": "moyen",
+    "timeLimit": 60,
+    "points": 2
+  },
+  {
+    "text": "Quelle commande Git annule le dernier commit local en conservant les modifications dans l'index ?",
+    "type": "single",
+    "options": [
+      { "text": "git reset --hard HEAD~1" },
+      { "text": "git reset --soft HEAD~1", "correct": true },
+      { "text": "git revert HEAD" },
+      { "text": "git checkout HEAD~1" }
+    ],
+    "category": "Git",
+    "difficulty": "moyen",
+    "timeLimit": 40,
+    "points": 1
+  }
+]
